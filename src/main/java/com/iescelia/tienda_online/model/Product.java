@@ -1,8 +1,7 @@
 package com.iescelia.tienda_online.model;
 
 import java.math.BigDecimal;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -51,6 +50,5 @@ public class Product {
         joinColumns = @JoinColumn(name = "product_id"),
         inverseJoinColumns = @JoinColumn(name = "tag_id")
     )
-    private Set<Tag> tags = new HashSet<>();
-    // private List<Tag> tags;
+    private List<Tag> tags = new ArrayList<>();
 }

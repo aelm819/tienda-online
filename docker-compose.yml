@@ -4,7 +4,7 @@ services:
     container_name: tienda-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:password}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-password}
       MYSQL_DATABASE: tienda_spring
     ports:
       - "3306:3306"
