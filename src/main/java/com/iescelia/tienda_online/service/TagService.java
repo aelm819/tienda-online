@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.iescelia.tienda_online.exception.BusinessException;
+import com.iescelia.tienda_online.exception.ResourceNotFoundException;
 import com.iescelia.tienda_online.model.Tag;
 import com.iescelia.tienda_online.repository.ProductRepository;
 import com.iescelia.tienda_online.repository.TagRepository;
@@ -23,7 +25,7 @@ public class TagService {
 
     public Tag findById(Long id) {
         return tagRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Etiqueta no encontrada con id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Etiqueta no encontrada con id: " + id));
     }
 
     public Tag save(Tag tag) {
@@ -31,8 +33,11 @@ public class TagService {
     }
 
     public void delete(Long id) {
+        if (!tagRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Etiqueta no encontrada con id: " + id);
+        }
         if (productRepository.existsByTagsId(id)) {
-            throw new IllegalStateException("No se puede eliminar la etiqueta porque tiene productos asociados");
+            throw new BusinessException("No se puede eliminar la etiqueta porque tiene productos asociados");
         }
         tagRepository.deleteById(id);
     }

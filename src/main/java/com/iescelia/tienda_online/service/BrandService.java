@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.iescelia.tienda_online.exception.BusinessException;
+import com.iescelia.tienda_online.exception.ResourceNotFoundException;
 import com.iescelia.tienda_online.model.Brand;
 import com.iescelia.tienda_online.repository.BrandRepository;
 import com.iescelia.tienda_online.repository.ProductRepository;
@@ -23,7 +25,7 @@ public class BrandService {
 
     public Brand findById(Long id) {
         return brandRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Marca no encontrada con id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Marca no encontrada con id: " + id));
     }
 
     public Brand save(Brand brand) {
@@ -31,8 +33,11 @@ public class BrandService {
     }
 
     public void delete(Long id) {
+        if (!brandRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Marca no encontrada con id: " + id);
+        }
         if (productRepository.existsByBrandId(id)) {
-            throw new IllegalStateException("No se puede eliminar la marca porque tiene productos asociados");
+            throw new BusinessException("No se puede eliminar la marca porque tiene productos asociados");
         }
         brandRepository.deleteById(id);
     }

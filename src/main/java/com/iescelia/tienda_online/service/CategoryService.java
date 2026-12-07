@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.iescelia.tienda_online.exception.BusinessException;
+import com.iescelia.tienda_online.exception.ResourceNotFoundException;
 import com.iescelia.tienda_online.model.Category;
 import com.iescelia.tienda_online.repository.CategoryRepository;
 import com.iescelia.tienda_online.repository.ProductRepository;
@@ -23,7 +25,7 @@ public class CategoryService {
 
     public Category findById(Long id) {
         return categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Categoría no encontrada con id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Categoría no encontrada con id: " + id));
     }
 
     public Category save(Category category) {
@@ -31,8 +33,11 @@ public class CategoryService {
     }
 
     public void delete(Long id) {
+        if (!categoryRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Categoría no encontrada con id: " + id);
+        }
         if (productRepository.existsByCategoryId(id)) {
-            throw new IllegalStateException("No se puede eliminar la categoría porque tiene productos asociados");
+            throw new BusinessException("No se puede eliminar la categoría porque tiene productos asociados");
         }
         categoryRepository.deleteById(id);
     }

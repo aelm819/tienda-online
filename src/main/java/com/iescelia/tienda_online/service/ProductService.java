@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.iescelia.tienda_online.exception.BusinessException;
+import com.iescelia.tienda_online.exception.ResourceNotFoundException;
 import com.iescelia.tienda_online.model.Product;
 import com.iescelia.tienda_online.repository.OrderItemRepository;
 import com.iescelia.tienda_online.repository.ProductRepository;
@@ -23,7 +25,7 @@ public class ProductService {
 
     public Product findById(Long id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado con id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado con id: " + id));
     }
 
     public Product save(Product product) {
@@ -31,8 +33,11 @@ public class ProductService {
     }
 
     public void delete(Long id) {
+        if (!productRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Producto no encontrado con id: " + id);
+        }
         if (orderItemRepository.existsByProductId(id)) {
-            throw new IllegalStateException("No se puede eliminar el producto porque está asociado a pedidos");
+            throw new BusinessException("No se puede eliminar el producto porque está asociado a pedidos");
         }
         productRepository.deleteById(id);
     }
