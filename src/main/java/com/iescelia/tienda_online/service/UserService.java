@@ -60,8 +60,12 @@ public class UserService {
 
     @Transactional
     public AppUser updateRoles(Long userId, Set<Long> roleIds) {
+        if (roleIds == null || roleIds.isEmpty()) {
+                throw new BusinessException("El usuario debe tener al menos un rol");
+            }
         AppUser user = findById(userId);
         List<Role> roles = roleRepository.findAllById(roleIds);
+        // Cubre el caso en el que envían IDs que no existen en la tabla role
         if (roles.isEmpty()) {
             throw new BusinessException("El usuario debe tener al menos un rol válido");
         }
@@ -81,5 +85,9 @@ public class UserService {
         AppUser user = findById(userId);
         user.setEnabled(!user.isEnabled());
         return appUserRepository.save(user);
+    }
+
+    public List<Role> findAllRoles() {
+        return roleRepository.findAll();
     }
 }
