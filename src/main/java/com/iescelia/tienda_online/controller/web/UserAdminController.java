@@ -28,7 +28,7 @@ public class UserAdminController {
     @GetMapping
     public String list(Model model) {
         model.addAttribute("users", userService.findAll());
-        return "users/list";
+        return "admin/users/list";
     }
 
     // formulario para cambiar los roles de un usuario.
@@ -36,7 +36,7 @@ public class UserAdminController {
     public String editForm(@PathVariable Long id, Model model) {
         model.addAttribute("user", userService.findById(id));
         model.addAttribute("roles", userService.findAllRoles());
-        return "users/form";
+        return "admin/users/form";
     }
 
     // POST /admin/usuarios/guardar: guardar los roles.

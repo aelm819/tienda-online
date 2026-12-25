@@ -42,7 +42,7 @@ public class OrderController {
     @GetMapping("/nuevo")
     public String newOrderForm(Model model) {
         model.addAttribute("products", productService.findAll());
-        return "orders/form";
+        return "orders/new";
     }
 
     // pedidos del usuario autenticado
@@ -50,7 +50,7 @@ public class OrderController {
     public String myOrders(Authentication authentication, Model model) {
         AppUser user = userService.findByUsername(authentication.getName());
         model.addAttribute("orders", orderService.findByUserId(user.getId()));
-        return "orders/list";
+        return "orders/mine";
     }
 
     // detalle de un pedido (líneas y total)
