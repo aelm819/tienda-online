@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head th:replace="{~fragments/layout :: head('registro')}"></head>
+<head th:replace="~{fragments/layout :: head('registro')}"></head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
     <div th:replace="~{fragments/layout :: navbar}"></div>
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <main>
+    <main class="container flex-grow-1" style="max-width: 450px;">
         <h2 class="mb-4">Crear cuenta</h2>
 
         <form th:action="@{/registro}" th:object="${registerRequest}" method="post" novalidate>

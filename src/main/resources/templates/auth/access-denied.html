@@ -3,10 +3,10 @@
 
 <head th:replace="~{fragments/layout :: head('Acceso denegado')}"></head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
     <div th:replace="~{fragments/layout :: navbar}"></div>
 
-    <main class="container text-center py-5">
+    <main class="container text-center py-5 flex-grow-1">
         <h1 class="display-4 text-danger">403</h1>
         <p class="lead">No tienes permisos para acceder a esta página.</p>
         <a th:href="@{/}" class="btn btn-primary">Volver al inicio</a>

@@ -2,11 +2,11 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Inicio')}"></head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <div th:replace="~{fragments/layout :: navbar}"></div>
     <div th:replace="~{fragments/layout :: alerts}"></div>
 
-    <main class="container py-4">
+    <main class="container py-4 flex-grow-1">
         <div class="p-5 bg-light rounded-3">
             <h1 class="display-5 fw-bold">Bienvenido a Tienda Online</h1>
             <p class="lead">Explora nuestro catálogo de tecnología y gestiona tus pedidos fácilmente.</p>
