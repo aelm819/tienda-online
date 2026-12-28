@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Etiquetas')}"></head>
+<body>
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <main class="container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Etiquetas</h2>
+            <a class="btn btn-primary" sec:authorize="hasAnyRole('ADMIN', 'GESTOR')"
+               th:href="@{/tags/nuevo}">Nueva etiqueta</a>
+        </div>
+
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th class="text-end" sec:authorize="hasAnyRole('ADMIN', 'GESTOR')">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(tags)}">
+                    <td colspan="3" class="text-center text-muted">No hay etiquetas registradas.</td>
+                </tr>
+                <tr th:each="tag : ${tags}">
+                    <td th:text="${tag.id}">1</td>
+                    <td th:text="${tag.name}">Oferta</td>
+                    <td class="text-end" sec:authorize="hasAnyRole('ADMIN', 'GESTOR')">
+                        <a class="btn btn-sm btn-outline-primary me-1"
+                           th:href="@{/tags/editar/{id}(id=${tag.id})}">Editar</a>
+                        <form sec:authorize="hasRole('ADMIN')"
+                              th:action="@{/tags/eliminar/{id}(id=${tag.id})}"
+                              method="post" class="d-inline"
+                              onsubmit="return confirm('¿Seguro que quieres eliminar esta etiqueta?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
