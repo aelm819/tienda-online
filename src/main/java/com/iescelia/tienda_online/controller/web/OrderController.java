@@ -59,6 +59,7 @@ public class OrderController {
         Order order = orderService.findById(id);
         model.addAttribute("order", order);
         model.addAttribute("total", orderService.calculateTotal(order));
+        model.addAttribute("statuses", OrderStatus.values());
         return "orders/detail";
     }
 
