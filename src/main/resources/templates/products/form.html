@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head(${product.id != null} ? 'Editar producto' : 'Nuevo producto')}"></head>
+
+<body>
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <main class="container" style="max-width: 700px;">
+        <h2 class="mb-4" th:text="${product.id != null} ? 'Editar producto' : 'Nuevo producto'">Producto</h2>
+
+        <form th:action="@{/products/guardar}" th:object="${product}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+
+            <div class="mb-3">
+                <label for="name" class="form-label">Nombre</label>
+                <input type="text" id="name" th:field="*{name}" class="form-control"
+                    th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label for="description" class="form-label">Descripción</label>
+                <textarea id="description" th:field="*{description}" class="form-control" rows="3"></textarea>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="price" class="form-label">Precio (€)</label>
+                    <input type="number" id="price" step="0.01" min="0.01" th:field="*{price}" class="form-control"
+                        th:classappend="${#fields.hasErrors('price')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label for="stock" class="form-label">Stock</label>
+                    <input type="number" id="stock" min="0" th:field="*{stock}" class="form-control"
+                        th:classappend="${#fields.hasErrors('stock')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></div>
+                </div>
+            </div>
+
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="category" class="form-label">Categoría</label>
+                    <select id="category" th:field="*{category}" class="form-select"
+                        th:classappend="${#fields.hasErrors('category')} ? 'is-invalid'">
+                        <option value="">Selecciona una categoría...</option>
+                        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">Categoría</option>
+                    </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="brand" class="form-label">Marca</label>
+                    <select id="brand" th:field="*{brand}" class="form-select"
+                        th:classappend="${#fields.hasErrors('brand')} ? 'is-invalid'">
+                        <option value="">Selecciona una marca...</option>
+                        <option th:each="b : ${brands}" th:value="${b.id}" th:text="${b.name}">Marca</option>
+                    </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('brand')}" th:errors="*{brand}"></div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label d-block">Etiquetas</label>
+                <div th:if="${#lists.isEmpty(tags)}" class="text-muted small">
+                    No hay etiquetas disponibles.
+                </div>
+                <div class="form-check form-check-inline" th:each="t : ${tags}">
+                    <input type="checkbox" class="form-check-input" th:field="*{tags}" th:value="${t.id}"
+                        th:id="'tag-' + ${t.id}">
+                    <label class="form-check-label" th:for="'tag-' + ${t.id}" th:text="${t.name}">Etiqueta</label>
+                </div>
+            </div>
+
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <a th:href="@{/products}" class="btn btn-secondary ms-2">Cancelar</a>
+            </div>
+        </form>
+    </main>
+
+    <div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+
+</html>
