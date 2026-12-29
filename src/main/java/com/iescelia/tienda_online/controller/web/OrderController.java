@@ -3,6 +3,7 @@ package com.iescelia.tienda_online.controller.web;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -55,8 +56,11 @@ public class OrderController {
 
     // detalle de un pedido (líneas y total)
     @GetMapping("/{id}")
-    public String verDetalle(@PathVariable Long id, Model model) {
+    public String verDetalle(@PathVariable Long id, Authentication authentication, Model model) {
         Order order = orderService.findById(id);
+        if (!canAccessOrder(order, authentication)) {
+            throw new AccessDeniedException("No tienes permiso para ver este pedido");
+        }
         model.addAttribute("order", order);
         model.addAttribute("total", orderService.calculateTotal(order));
         model.addAttribute("statuses", OrderStatus.values());
@@ -106,16 +110,15 @@ public class OrderController {
         return "redirect:/pedidos/" + id;
     }
 
-    // cancelar un pedido propio en estado PENDING
+    // cancelar un pedido propio en estado PENDING (ADMIN y GESTOR pueden cancelar cualquiera en PENDING)
     @PostMapping("/{id}/cancelar")
     public String cancel(
             @PathVariable Long id,
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
         Order order = orderService.findById(id);
-        if (!order.getUser().getUsername().equals(authentication.getName())) {
-            redirectAttributes.addFlashAttribute("error", "No tienes permiso para cancelar este pedido");
-            return "redirect:/pedidos/mis";
+        if (!canAccessOrder(order, authentication)) {
+            throw new AccessDeniedException("No tienes permiso para cancelar este pedido");
         }
         try {
             orderService.cancelOrder(id);
@@ -124,5 +127,14 @@ public class OrderController {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }
         return "redirect:/pedidos/" + id;
+    }
+
+    // ADMIN y GESTOR pueden acceder a cualquier pedido; CLIENTE solo a los suyos
+    private boolean canAccessOrder(Order order, Authentication authentication) {
+        boolean isAdminOrGestor = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN")
+                        || a.getAuthority().equals("ROLE_GESTOR"));
+        boolean isOwner = order.getUser().getUsername().equals(authentication.getName());
+        return isAdminOrGestor || isOwner;
     }
 }
