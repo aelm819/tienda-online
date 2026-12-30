@@ -19,12 +19,15 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                // Desactiva CSRF en /api/** y permite todos los métodos para que POST/PUT/PATCH/DELETE
+                // lleguen a Spring MVC y devuelvan 405 Method Not Allowed (JSON) en lugar de 403/login
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(auth -> auth
                         // Rutas públicas (cualquiera, incluso anónimos)
                         .requestMatchers("/", "/login", "/registro", "/acceso-denegado", "/error").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/products", "/categories", "/brands", "/tags").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
+                        .requestMatchers("/api/**").permitAll()
 
                         // Solo ADMIN: eliminar catálogo y administración de usuarios
                         .requestMatchers(
