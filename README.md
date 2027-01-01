@@ -117,4 +117,4 @@ El API bajo `/api/**` es público (sin autenticación) y solo acepta peticiones 
 
 ### Colección Postman
 
-Puedes importar [`tienda-online.postman_collection.json`](tienda-online.postman_collection.json) en Postman y ejecutarla con **Run collection** para probar automáticamente los 18 casos (`200`, filtros, `404` y `405`).
+Puedes importar [`coleccion.json`](coleccion.json) en Postman y ejecutarla con **Run collection** para probar automáticamente los 18 casos (`200`, filtros, `404` y `405`).
